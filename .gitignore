@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+
+# Datasets and extraction output (regenerate with ml/prepare_dataset.py)
+ml/data/
+archive/
+asl_alphabet_train/
+asl_alphabet_test/
+*.zip
+
+# Large runtime assets (restore with: npm run setup:assets)
+apps/web/public/wasm/
+apps/web/public/models/
+
+# Trained models are small and worth versioning, so models/ is intentionally NOT ignored.
+# Calibration is personal to whoever recorded it, though.
+models/calibration.json
+
+# Env / editor
+.env
+.env.local
+.DS_Store

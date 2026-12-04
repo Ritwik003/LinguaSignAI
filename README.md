@@ -1,304 +1,168 @@
-# ✨ American Sign Language Detection Model
+# SignScribe — ASL Fingerspelling Tutor & Translator
 
-> **A comprehensive machine learning project for real-time and high-accuracy ASL gesture detection, combining keypoint-based modeling and transfer learning.**
+Real-time recognition of the **ASL manual alphabet** from a webcam, plus a text→fingerspelling
+player. Hand tracking runs in the browser; the video feed never leaves the machine.
 
----
-## 📑 Table of Contents
-1. [Introduction](#introduction)
-2. [Project Overview](#project-overview)
-3. [Approaches](#approaches)
-   - [Approach 1: Keypoint-Based Recognition](#approach-1-keypoint-based-gesture-recognition-custom-model-with-mediapipe)
-   - [Approach 2: Transfer Learning on Pre-Trained Models](#approach-2-transfer-learning-on-pre-trained-deep-learning-models)
-4. [Model Architectures](#model-architectures)
-5. [Training Process](#training-process)
-6. [Evaluation and Results](#evaluation-and-results)
-7. [Future Scope](#future-scope)
-8. [Conclusion](#conclusion)
----
-
-## Introduction
-
-Sign language is a vital communication method for the Deaf and Hard-of-Hearing community. However, the need for interpreters or specialized language training can create communication barriers in everyday interactions. To help address this challenge, our project focuses on building a machine learning-based **American Sign Language (ASL) detection model** that recognizes hand gestures in real time or from recorded video frames.
-
-In this repository, we combine computer vision techniques and deep learning approaches to accurately classify a range of ASL gestures. Our workflow involves data extraction and preprocessing, model training using both custom and transfer learning strategies, and systematic experimentation to refine accuracy. Below is an overview of our motivations, goals, and how this project is organized:
-
-1. **Motivation**  
-   - **Bridging Communication Gaps**: Facilitating more inclusive communication for Deaf and Hard-of-Hearing individuals.  
-   - **Practical Applications**: Enabling ASL recognition in various domains, such as interactive devices, educational software, and assistive technology.
-
-2. **Goals**  
-   - **Automate Gesture Recognition**: Develop an automated pipeline to detect and classify ASL signs directly from hand movement data.  
-   - **Achieve High Accuracy**: Leverage both custom and transfer learning methods to improve recognition performance.  
-   - **Promote Accessibility**: Provide a foundation for accessible tools that integrate gesture detection into real-world applications.
-
-3. **Methodology Overview**  
-   - **Data Extraction**: Using [MediaPipe](https://google.github.io/mediapipe/) to extract keypoints and landmarks from images or videos. (See the notebook *HandGestureDataExtraction(MediaPipe) (1).ipynb* for the hand-tracking pipeline.)  
-   - **Custom Model Development**: Training a fresh neural network on the extracted dataset. (Detailed in *SignLanguageGestureDetectionModel (1).ipynb* and *SignLanguageDetection(trimmed_data).ipynb*.)  
-   - **Transfer Learning**: Fine-tuning pre-trained image/video models to leverage learned features and boost performance. (Outlined in *TransferLearningModel.ipynb*.)
-
-4. **Project Organization**  
-   - **Notebooks**: Containing separate exploratory experiments, data-processing pipelines, and finalized model training.  
-   - **Data Preprocessing**: Scripts and functions that read, clean, and format the dataset for quick prototyping.  
-   - **Documentation**: This README (and other documents) explaining how each component fits together.  
-
-By combining computer vision-based keypoint extraction and deep learning classification, we aim to deliver a robust solution for ASL gesture detection. In the subsequent sections, you’ll find details on the dataset, different modeling approaches, training procedures, and performance metrics that collectively illustrate the evolution of this project—from initial data collection to a refined sign language detection pipeline.
+> **Scope, stated honestly:** this recognises fingerspelling — the 26-letter manual alphabet.
+> That is one component of ASL, not the language. Real ASL has its own grammar, motion-based
+> signs, and meaning carried by facial expression. This is a tool for practising fingerspelling,
+> not for interpreting conversations.
 
 ---
 
-## Project Overview
+## Requirements
 
-### Objectives
-The primary objectives of this project are:
-- **Develop a real-time ASL recognition system** that classifies hand gestures efficiently.
-- **Experiment with multiple approaches** to determine the most accurate and scalable method.
-- **Leverage both custom feature extraction and transfer learning** for robust gesture classification.
-- **Contribute to assistive technology** by providing a foundation for ASL recognition applications.
-
-### Methodologies
-We explored **two primary approaches** to solving this problem:
-
-#### 1️⃣ Keypoint-Based Recognition (Custom Model with MediaPipe)
-- **Directory:** `hand_landmark_model/`  
-- Utilizes **Google’s MediaPipe** to extract hand landmarks from video frames.  
-- Features a **custom neural network** trained on the extracted keypoints.  
-- Efficient and lightweight, focusing on the positional relationship between fingers.  
-- Best suited for real-time applications where speed is a priority.  
-- *Notebook Reference:* `HandGestureDataExtraction(MediaPipe).ipynb` and `SignLanguageDetectionModel.ipynb`
-
-#### 2️⃣ Transfer Learning on Pre-Trained Models
-- **Directory:** `transfer_learning_model/`  
-- Leverages pre-trained deep learning models (e.g., **MobileNet, ResNet, EfficientNet**) to extract rich visual features.  
-- Works directly with **raw images/videos** instead of relying on keypoints.  
-- More computationally intensive but **achieves higher accuracy** in classification.  
-- Best suited for offline processing or high-performance applications.  
-- *Notebook Reference:* `TransferLearningModel.ipynb`
-
-### System Pipeline
-1. **Data Collection & Preprocessing:**  
-   - Raw image/video collection or keypoint extraction using MediaPipe.
-   - Data augmentation for increased model generalization.
-
-2. **Model Training & Evaluation:**  
-   - Training neural networks for both keypoint-based and image-based models.
-   - Hyperparameter tuning and performance optimization.
-
-3. **Real-Time or Batch Inference:**  
-   - Implementing real-time detection for keypoint models.
-   - Running batch predictions for transfer learning models.
-
-### Results & Findings
-- The **keypoint-based model** was lightweight and performed well in real-time scenarios but struggled with complex gestures.  
-- The **transfer learning model** achieved **higher accuracy** due to richer feature extraction but required more computational power.  
-- A **hybrid approach**, combining keypoint tracking with deep feature extraction, may offer the best balance between speed and accuracy.
-
-### Future Scope
-- **Expand gesture vocabulary** to recognize a broader range of ASL signs.  
-- **Improve model generalization** across different lighting conditions and backgrounds.  
-- **Optimize for edge devices** to enable real-time processing on mobile phones or embedded systems.  
-
-This project serves as a foundational step towards making **gesture-based communication more accessible** through AI-driven solutions.
+| | |
+|---|---|
+| **Python** | 3.10 – 3.12 (TensorFlow has no 3.13/3.14 wheels) |
+| **Node.js** | 20 or newer |
+| **Browser** | Chrome, Edge or Brave, with a webcam |
 
 ---
 
-## Approaches
+## Setup
 
-In developing our ASL detection model, we experimented with **two distinct methodologies** to recognize hand gestures. Each approach had unique strengths and trade-offs, which we carefully evaluated through experimentation.
+```bash
+# 1. Backend
+python -m venv .venv
+.venv\Scripts\activate            # Windows
+# source .venv/bin/activate       # macOS / Linux
+pip install -r apps/api/requirements.txt
 
----
+# 2. Frontend
+cd apps/web
+npm install
+cd ../..
+```
 
-### Approach 1: Keypoint-Based Gesture Recognition (Custom Model with MediaPipe)
+The MediaPipe model and WASM runtime ship inside the archive, so no extra download is needed.
+If `apps/web/public/wasm/` or `apps/web/public/models/` is ever missing, restore them with:
 
-#### Methodology
-This approach utilized **Google's MediaPipe library** to extract **21 key hand landmarks** (x, y, z coordinates) from images and video frames. Instead of feeding raw images into a deep learning model, we trained a custom **lightweight neural network** on these extracted keypoints to classify hand gestures. The pipeline involved:
-
-1. **Data Collection & Preprocessing**  
-   - Used **MediaPipe Hands** to extract **x, y, z** coordinates for each of the 21 hand landmarks.  
-   - Stored keypoint data as structured numerical datasets for efficient training.  
-   - Augmented data using random transformations to improve generalization.
-
-2. **Model Training**  
-   - Built a **fully connected neural network (MLP - Multi-Layer Perceptron)** using TensorFlow/Keras.  
-   - Tuned hyperparameters (learning rate, dropout, activation functions).  
-   - Trained on extracted keypoint datasets instead of raw images.
-
-3. **Inference & Real-Time Detection**  
-   - MediaPipe continuously extracted keypoints from a webcam feed.  
-   - The trained model classified the gesture based on the real-time keypoint data.  
-   - Displayed the detected ASL sign with a confidence score.
-
-#### Reasoning
-- **Efficiency:** Numerical inputs from keypoints are faster to process than images, making it ideal for **real-time applications**.  
-- **Feature Extraction Control:** By focusing on hand landmarks, we minimized the influence of background noise and lighting conditions.
-
-#### Advantages
-- ✔️ **Fast & Efficient** – Processes only **numerical keypoints**, making it computationally lightweight.  
-- ✔️ **Real-time Ready** – Works well on lower-end hardware, including mobile devices.  
-- ✔️ **Robust to Background Variations** – Ignores pixel intensities and thus less affected by lighting changes.
-
-#### Challenges
-- ❌ **Loss of Contextual Information** – Ignores visual cues like orientation, texture, or motion.  
-- ❌ **Limited Accuracy for Complex Gestures** – Subtle finger movements or two-hand interactions can be missed.  
-- ❌ **Rotation & Perspective Variability** – MediaPipe’s 3D depth estimation can be inconsistent at certain angles.
-
-**Why We Moved to the Second Approach?**  
-While this method was promising, it struggled with **complex or two-handed gestures**. To improve accuracy, we moved to a **deep learning-based image classification** approach using transfer learning.
+```bash
+cd apps/web && npm run setup:assets
+```
 
 ---
 
-### Approach 2: Transfer Learning on Pre-Trained Deep Learning Models
+## Running
 
-#### Methodology
-This approach leveraged **pre-trained convolutional neural networks (CNNs)** to classify ASL gestures directly from **raw images**. The pipeline involved:
+Two terminals, both from the repository root.
 
-1. **Data Preparation**  
-   - Used a dataset of labeled ASL gesture images.  
-   - Applied **data augmentation** (rotation, flipping, contrast changes) to improve generalization.
+```bash
+# Terminal 1 — API on :8000
+.venv\Scripts\activate
+python -m uvicorn apps.api.main:app --port 8000
+```
 
-2. **Feature Extraction with Transfer Learning**  
-   - Experimented with **MobileNetV2, ResNet50, and EfficientNet** (pre-trained on ImageNet).  
-   - Replaced the final classification layer with a **custom dense layer** for ASL sign recognition.
+```bash
+# Terminal 2 — web on :3000
+cd apps/web
+npm run dev
+```
 
-3. **Fine-Tuning & Training**  
-   - Initially trained only the new classification head.  
-   - Fine-tuned deeper CNN layers to adapt them for ASL recognition.  
-   - Used **categorical cross-entropy** loss and **Adam** optimizer.
+Open **http://localhost:3000** and allow camera access.
 
-4. **Inference & Deployment**  
-   - Captured real-time frames via webcam.  
-   - Preprocessed frames (resized, normalized) before inference.  
-   - Model returned the predicted ASL gesture with confidence scores.
-
-#### Reasoning
-- **Higher Accuracy Potential:** CNNs learn richer representations, allowing for **better distinction** among similar gestures.  
-- **Handles Complex Gestures:** Full images capture spatial and textural details, supporting intricate two-hand signs.  
-- **Leverages Existing Research:** Transfer learning reduces computation and training time compared to building from scratch.
-
-#### Advantages
-- ✔️ **Higher Accuracy** – Performs well with complex gestures and varied backgrounds.  
-- ✔️ **Better Generalization** – Learns robust features from large-scale datasets (ImageNet).  
-- ✔️ **Supports Two-Hand Gestures** – Can capture more complex sign interactions.
-
-#### Challenges
-- ❌ **Computationally Intensive** – Requires GPU acceleration for both training and inference.  
-- ❌ **Slower Real-Time Processing** – Entire images must be processed, adding latency.  
-- ❌ **Background Sensitivity** – Highly dependent on consistent lighting and camera angles.
+The header badge should read **Model connected**. If it says *Backend offline*, terminal 1 is
+not running. The API does **not** hot-reload — restart it after changing any Python file.
 
 ---
 
-### Key Learnings & Final Observations
-| **Feature**                   | **Keypoint-Based (Approach 1)** | **Transfer Learning (Approach 2)** |
-|-------------------------------|----------------------------------|-------------------------------------|
-| **Speed**                     | ✅ Fast, lightweight             | ❌ Slower, requires GPU              |
-| **Accuracy**                  | ❌ Limited for complex signs      | ✅ High accuracy on diverse gestures |
-| **Computational Requirements**| ✅ Low (CPU only)                | ❌ High (best with powerful GPU)     |
-| **Real-Time Feasibility**     | ✅ Works seamlessly in real-time | ❌ Possible lag in inference         |
-| **Handles Two-Hand Gestures** | ❌ Struggles                     | ✅ Performs well                     |
+## Using it
+
+| Tab | What it does |
+|---|---|
+| **Learn** | Shows a target letter and grades your handshape live. |
+| **Translate** | Transcribes fingerspelling to text, with word suggestions. |
+| **Text → Sign** | Plays any text back as a fingerspelling animation. |
+| **Calibrate** | Records samples of *your* hand to personalise recognition. |
+
+**Spaces in Translate:** drop your hand out of frame for ~1.5 s to end a word, or press
+*Add space*. A shorter pause (~0.4 s) is what lets a doubled letter register, e.g. the `LL`
+in `HELLO`.
+
+**Calibrate is the single biggest accuracy win.** The base model was trained on one person's
+hand in one room, so it transfers poorly to a different camera and hand. Recording ~15 samples
+of a letter makes that letter dramatically more reliable for you. Hold *only* that letter while
+recording — samples captured while changing handshape poison the class. Letters you have not
+taught keep using the base model, so partial calibration is safe.
 
 ---
 
-## Model Architectures
+## How it works
 
-Below are the two main model architectures used in this project.
+```
+webcam → MediaPipe Hands (in browser) → 21 landmarks (63 floats)
+       → WebSocket → FastAPI
+       → handedness mirroring → MLP → cascade specialist → your calibration
+       → temporal stabiliser → text
+```
 
-### 1️⃣ Keypoint-Based Model (MLP - Multi-Layer Perceptron)
-- **Input:** 21 hand landmarks × 3 coordinates = 63 numerical features.
-- **Hidden Layers:** 3 dense layers with **ReLU activation**.
-- **Output Layer:** Softmax for multi-class classification.
-- **Loss Function:** Categorical Cross-Entropy.
-- **Optimizer:** Adam.
-- **Learning Rate:** 0.001.
+Only 63 floats per frame cross the network — never video.
 
-### 2️⃣ Transfer Learning Model (CNN-based Pre-Trained Network)
-- **Base Model:** Pre-trained CNN (e.g., MobileNetV2, ResNet50, or EfficientNet).
-- **Feature Extractor:** Convolutional layers frozen initially, then partially unfrozen for fine-tuning.
-- **Classification Head:**  
-  - Global Average Pooling → Dense (ReLU) → Dropout(0.5) → Dense (Softmax).
-- **Loss Function:** Categorical Cross-Entropy.
-- **Optimizer:** Adam.
-- **Learning Rate:** 0.0001 (fine-tuned).
+Four layers sit between landmarks and a letter:
 
----
+1. **Handedness mirroring** — the training set is ~95% right hands; an unmirrored left hand
+   scored 0/14 before this.
+2. **Base MLP** — 63 inputs → 26 letters, 98% on a held-out split.
+3. **Cascade specialists** — dedicated models re-score the pairs the base model confuses
+   (C/F, P/Q, M/N, R/U). M/N improved 90.6% → 93.8%.
+4. **Calibration** — KNN over your own recorded samples; abstains when nothing you taught
+   resembles the current hand, so the base model still answers for untaught letters.
 
-## Training Process
-
-### Hardware & Software Environment
-- **Training Platform:** Google Colab Pro  
-- **GPU Used:** NVIDIA A100  
-- **CPU:** Google Colab’s default vCPU  
-- **RAM:** 25GB (Google Colab Pro)  
-- **Frameworks:** TensorFlow, Keras, OpenCV, MediaPipe  
-- **OS:** Ubuntu (Colab VM)
-
-### Training Hyperparameters
-| **Parameter**     | **Keypoint Model (MLP)** | **Transfer Learning (CNN)** |
-|-------------------|--------------------------|-----------------------------|
-| **Epochs**        | 100                      | 50                          |
-| **Batch Size**    | 32                       | 16                          |
-| **Learning Rate** | 0.001                    | 0.0001                      |
-| **Optimizer**     | Adam                     | Adam                        |
-| **Loss Function** | Categorical Cross-Entropy| Categorical Cross-Entropy   |
-| **Training Time** | ~40 minutes             | **4 hours 30 minutes**      |
-
-### Training Details
-- **Keypoint-Based Model (MLP)**
-  - Trained in **~40 minutes** using Google Colab’s default **vCPU & RAM**.
-  - Faster due to the **low-dimensional numerical input** from hand landmarks.
-  - Did not require extensive GPU acceleration.
-
-- **Transfer Learning Model (CNN)**
-  - **Trained for 4 hours 30 minutes** using **NVIDIA A100 GPU** on Google Colab Pro.
-  - Fine-tuned **MobileNetV2, ResNet50, and EfficientNet**.
-  - Required **high memory and computational power** due to image-based inputs.
-
-### Data Augmentation
-- **For Keypoint-Based Model**:
-  - Random Rotations to simulate various hand orientations.
-  - Scaling Variations to adjust distances between fingers.
-
-- **For Transfer Learning Model**:
-  - **Random Rotation (±30°)**
-  - **Random Scaling (10–20%)**
-  - **Color Jitter (brightness/contrast)**
-  - **Horizontal Flipping**
+A **temporal stabiliser** then requires a letter to hold a confident majority of recent frames
+before committing it, which is what stops the output flickering.
 
 ---
 
-## Evaluation and Results
+## Retraining (optional)
 
-### Model Performance Metrics
-We evaluated both models using **Accuracy, Precision, Recall, and F1-score**.
+Only needed to change the model. Requires the
+[Kaggle ASL Alphabet dataset](https://www.kaggle.com/datasets/grassknoted/asl-alphabet) (~1 GB).
 
-| **Model**               | **Accuracy** | **Precision** | **Recall** | **F1-Score** |
-|-------------------------|-------------:|--------------:|-----------:|-------------:|
-| **Keypoint-Based (MLP)**| 82.4%        | 79.2%         | 80.6%      | 79.9%        |
-| **Transfer Learning (CNN)** | **94.7%**   | **93.5%**      | **95.1%**   | **94.3%**     |
+```bash
+pip install -r ml/requirements.txt
+python ml/prepare_dataset.py --src archive.zip --per-class 500   # reads the zip directly
+python ml/train.py
+python ml/train_specialists.py
+```
 
-- **Confusion Matrix**  
-  - The Keypoint-Based Model misclassified similar gestures due to limited visual features.  
-  - The CNN-based Model performed significantly better, utilizing richer feature extraction.  
-
-### Visualizations
-- **Loss vs. Epochs:** CNN-based models demonstrated **faster convergence** and smoother validation loss.  
-- **Confusion Matrix:** Transfer Learning significantly reduced misclassifications across gesture classes.
-- **Sample Predictions:**  
-  - ✅ **Correct:** "Hello," "Thank You," "I Love You"  
-  - ❌ **Misclassified:** Complex two-hand gestures or subtle variations.
+`ml/data/landmarks.csv` is included in the archive, so `train.py` and `train_specialists.py`
+can be re-run **without** downloading the dataset. Only `prepare_dataset.py` needs it.
 
 ---
 
-## Future Scope
-- **Expand Gesture Vocabulary:** Recognize more ASL signs for a broader application range.  
-- **Improve Model Generalization:** Test under diverse lighting, camera angles, and backgrounds.  
-- **Edge Device Optimization:** Convert models to TensorFlow Lite or ONNX for real-time mobile or embedded deployment.  
-- **Hybrid Approach:** Combine **keypoint tracking** with **deep feature extraction** for an optimal balance of speed and accuracy.
+## Known limitations
+
+- **`space` and `del` are not trained.** The model has 26 letters. Spaces come from the pause
+  gesture or the button.
+- **`J` and `Z` are traced in the air.** A static-handshape model cannot judge them, so they
+  are excluded from graded practice.
+- **Reported accuracy overstates real use.** 98% is on held-out images from the same recording
+  session as training — same hand, same room, same camera. Expect noticeably lower on a live
+  webcam until you calibrate.
+- **Closed-fist letters are hardest.** A, M, N, S and T differ only by thumb position.
 
 ---
 
-## Conclusion
-Both approaches have their strengths and weaknesses. For **real-time, low-power applications**, the **keypoint-based model** is ideal due to its speed and lower computational requirements. For **high-accuracy ASL recognition**, however, the **transfer learning approach** offers significantly improved performance by leveraging deeper, richer feature representations.
+## Layout
 
-A **hybrid approach**—using keypoint extraction as an initial filter and then applying a CNN-based model—could strike a balance between **efficiency** and **accuracy**, potentially extending the system’s robustness to more complex gestures and environments.
+```
+apps/api/     FastAPI service — classifier, stabiliser, calibration store
+apps/web/     Next.js frontend
+shared/       landmark encoding used by BOTH training and inference
+ml/           dataset extraction and training scripts
+models/       trained model + labels.json  (required — ships with the archive)
+```
+
+`shared/landmarks.py` is deliberately shared: the predecessor project stored raw coordinates at
+training time but normalised differently at inference, which silently ruined its model.
 
 ---
 
-> **We hope this project serves as a stepping stone for further innovations in sign language recognition, making communication more accessible and inclusive for all.**
+## Credits
+
+Built on top of [rhkrohan/LinguaSignAI](https://github.com/rhkrohan/LinguaSignAI) by Muhammad Rohan Khan,
+whose original notebooks (`hand_landmark_model/`, `transfer_learning_model/`) are kept in this repository's history.
+The full-stack app (`apps/`), shared landmark encoding (`shared/`), training pipeline (`ml/`), cascade specialists,
+calibration and temporal stabiliser were added by [Ritwik Kumar](https://github.com/Ritwik003).
+Training data: [Kaggle ASL Alphabet dataset](https://www.kaggle.com/datasets/grassknoted/asl-alphabet).

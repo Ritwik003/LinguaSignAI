@@ -1,0 +1,6 @@
+mediapipe>=0.10.14
+opencv-python>=4.10
+pandas>=2.2
+scikit-learn>=1.5
+tensorflow>=2.16,<2.21
+numpy>=1.26
